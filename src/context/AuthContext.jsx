@@ -94,4 +94,29 @@ export const AuthProvider = ({ children }) => {
             setLoading(false);
         }
     };
+
+    // FUNÇÃO DE REGISTRO
+    /**
+   * Registrar novo usuário
+   * @param {Object} userData - Dados do usuário
+   * @returns {Promise<boolean>} - Sucesso do registro
+   */
+    const register = async (userData) => {
+        try {
+            setLoading(true)
+
+            // Fazer requisição de registro
+            await api.post('/auth/register/', userData);
+            
+            toast.success('Conta criada com sucesso! Faça login para continuar.');
+            return true;
+        } catch (error) {
+            const message = getErrorMessage(error);
+            toast.error(message);
+            return false;
+        }
+        finally {
+            setLoading(false);
+        }
+    };
 }
