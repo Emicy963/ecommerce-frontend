@@ -11,3 +11,22 @@ const api = axios.create({
   },
   timeout: 10000, // 10 segundos
 });
+
+// INTERCEPTOR DE REQUEST
+// Adiciona o token de autenticação automaticamente
+api.interceptors.request.use(
+    (config) => {
+        // Pegar o token do localStorage
+        const token = localStorage.getItem("access_token");
+
+        // Se existir token, adicionar ao header
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
+    }
+);
