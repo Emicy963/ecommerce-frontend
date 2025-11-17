@@ -81,3 +81,65 @@ api.interceptors.response.use(
         return Promise.reject(error);
     }
 )
+
+/**
+ * Extrair mensagem de erro da resposta da API
+ * @param {Error} error - Erro do Axios
+ * @returns {string} - Mensagem de erro formatada
+ */
+export const getErrorMessage = (error) => {
+  if (error.response) {
+    // Erro da API
+    const data = error.response.data;
+    
+    // Verificar diferentes formatos de erro
+    if (typeof data === 'string') {
+      return data;
+    }
+    
+    if (data.error) {
+      return data.error;
+    }
+    
+    if (data.message) {
+      return data.message;
+    }
+    
+    if (data.detail) {
+      return data.detail;
+    }
+    
+    // Erros de validação (campo: [erros])
+    if (typeof data === 'object') {
+      const firstKey = Object.keys(data)[0];
+      if (Array.isArray(data[firstKey])) {
+        return data[firstKey][0];
+      }
+      return JSON.stringify(data);
+    }
+    
+    return 'Erro ao processar requisição';
+  } else if (error.request) {
+    // Erro de rede
+    return 'Erro de conexão. Verifique sua internet.';
+  } else {
+    // Outro erro
+    return error.message || 'Erro desconhecido';
+  }
+};
+
+/**
+ * Fazer upload de arquivo (multipart/form-data)
+ * @param {string} url - Endpoint da API
+ * @param {FormData} formData - Dados do formulário
+ * @returns {Promise} - Resposta da API
+ */
+export const uploadFile = async (url, formData) => {
+  return api.post(url, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+};
+
+export default api;
