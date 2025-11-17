@@ -54,4 +54,44 @@ export const AuthProvider = ({ children }) => {
             setLoading(false);
         }
     };
+
+    // FUNÇÃO DE LOGIN
+    /**
+   * Fazer login do usuário
+   * @param {string} username - Nome de usuário
+   * @param {string} password - Senha
+   * @returns {Promise<boolean>} - Sucesso do login
+   */
+    const login = async (username, password) => {
+        try {
+            setLoading(true);
+
+            // Fazer requisição de login
+            const response = await api.post('/auth/token/', {
+                username,
+                password,
+            });
+            
+            const { access, refresh, user: userData } = response.data;
+
+            // Salvar tokens e dados do usuário
+            localStorage.setItem('access_token', access);
+            localStorage.setItem('refresh_token', refresh);
+            localStorage.setItem('user', JSON.stringify(userData));
+
+            // Atualizar estado
+            setUser(userData);
+            setIsAuthenticated(true);
+
+            toast.success(`Bem-vindo, ${userData.first_name || userData.username}!`);
+            return true;
+        } catch (error) {
+            const message = getErrorMessage(error);
+            toast.error(message);
+            return false;
+        }
+        finally {
+            setLoading(false);
+        }
+    };
 }
