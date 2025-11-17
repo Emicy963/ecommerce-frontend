@@ -144,4 +144,19 @@ export const AuthProvider = ({ children }) => {
             toast.info('Você saiu da sua conta');
         }
     };
+
+    // FUNÇÃO PARA ATUALIZAR PERFIL
+    /**
+     * Atualizar dados do perfil do usuário
+     */
+    const updateProfile = async () => {
+        try {
+            const response = await api.get('/auth/profile/');
+            setUser(response.data);
+            localStorage.setItem('user', JSON.stringify(response.data));
+        } catch (error) {
+            console.error('Erro ao atualizar perfil:', error);
+            return false;
+        }
+    };
 }
