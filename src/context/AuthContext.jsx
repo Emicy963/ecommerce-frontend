@@ -119,4 +119,29 @@ export const AuthProvider = ({ children }) => {
             setLoading(false);
         }
     };
+
+    // FUNÇÃO DE LOGOUT
+    /**
+     * Fazer logout do usuário
+     */
+    const logout = async () => {
+        try {
+            // Tentar fazer logout na API
+            await api.post('/auth/logout/');
+        } catch (error) {
+            console.error('Erro ao fazer logout na API:', error);
+        }
+        finally {
+            // Limpar dados locais
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            localStorage.removeItem('user');
+            
+            // Limpar estado
+            setUser(null);
+            setIsAuthenticated(false);
+            
+            toast.info('Você saiu da sua conta');
+        }
+    };
 }
