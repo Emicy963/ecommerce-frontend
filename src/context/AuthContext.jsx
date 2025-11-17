@@ -159,4 +159,34 @@ export const AuthProvider = ({ children }) => {
             return false;
         }
     };
-}
+
+    // VERIFICAÇÕES DE TIPO DE USUÁRIO
+    const isBuyer = user?.user_type === 'buyer';
+    const isSeller = user?.user_type === 'seller';
+    const isAdmin = user?.user_type === 'admin';
+
+    // Verificar se vendedor está aprovado
+    const isSellerApproved = isSeller && user?.is_approved === true;
+
+
+    // VALOR DO CONTEXTO
+    const value = {
+        user,
+        loading,
+        isAuthenticated,
+        isBuyer,
+        isSeller,
+        isAdmin,
+        isSellerApproved,
+        login,
+        register,
+        logout,
+        updateProfile,
+    };
+
+    return (
+        <AuthContext.Provider value={value}>
+            {children}
+        </AuthContext.Provider>
+    );
+};
