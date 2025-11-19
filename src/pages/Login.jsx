@@ -156,6 +156,37 @@ export default function Login() {
                             )}
                         </button>
                     </form>
+
+                    {/* Divisor */}
+                    <div className="relative my-6">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-gray-300"></div>
+                        </div>
+                        <div className="relative flex justify-center text-sm">
+                            <span className="px-4 bg-white text-gray-500">ou</span>
+                        </div>
+                    </div>
+
+                    {/* Link para Registro */}
+                    <p className="text-center text-sm text-gray-600">
+                        Não tem uma conta?{' '}
+                        <Link
+                            to="/register"
+                            className="font-medium text-primary-600 hover:text-primary-500"
+                        >
+                            Criar conta grátis
+                        </Link>
+                    </p>
+                </div>
+
+                {/* Credenciais de teste */}
+                <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <p className="text-xs font-semibold text-blue-900 mb-2">🔧 Contas de Teste:</p>
+                    <div className="space-y-1 text-xs text-blue-800">
+                        <p><strong>Comprador:</strong> comprador_teste / Test@123</p>
+                        <p><strong>Vendedor:</strong> vendedor_aprovado / Test@123</p>
+                        <p><strong>Admin:</strong> admin_teste / Test@123</p>
+                    </div>
                 </div>
             </div>
         </div>
