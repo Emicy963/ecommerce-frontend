@@ -1,7 +1,8 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useState } from 'react';
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
-import { FiMail, FiLock, FiEyeOff, FiEye } from "react-icons/fi";
-import { useState } from "react";
 
 export default function Login() {
     const navigate = useNavigate();
@@ -28,7 +29,7 @@ export default function Login() {
 
         if (success) {
             // Redirecionar para página anterior ou home
-            navigate (from, {replace: true});
+            navigate(from, { replace: true });
         }
     };
 
@@ -49,7 +50,7 @@ export default function Login() {
                         Faça login para continuar suas compras.
                     </p>
                 </div>
-            
+
                 {/* Card do Formulário */}
                 <div className="card shadow-xl">
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -84,14 +85,15 @@ export default function Login() {
 
                         {/* Campo: Senha */}
                         <div>
-                            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">~
+                            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
                                 Senha
                             </label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <FiLock className="h-5 w-5 text-gray-400" />    
+                                    <FiLock className="h-5 w-5 text-gray-400" />
                                 </div>
-                                <input id="password"
+                                <input
+                                    id="password"
                                     type={showPassword ? 'text' : 'password'}
                                     className={`input-field pl-10 pr-10 ${errors.password ? 'border-red-500' : ''}`}
                                     placeholder="••••••••"
@@ -101,7 +103,7 @@ export default function Login() {
                                         value: 6,
                                         message: 'Mínimo 6 caracteres'
                                         }
-                                    })} 
+                                    })}
                                 />
 
                                 <button
@@ -121,6 +123,7 @@ export default function Login() {
                             )}
                         </div>
 
+                        {/* Esqueci a senha */}
                         <div className="flex items-center justify-between">
                             <div className="flex items-center">
                                 <input
