@@ -52,6 +52,19 @@ function PrivateRoute({ children, requiredType }) {
   return children;
 }
 
+// LAYOUT PRINCIPAL COM HEADER E FOOTER
+function Layout({ children }) {
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Header />
+      <main className="flex-grow">
+        {children}
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 function App() {
 }
 
