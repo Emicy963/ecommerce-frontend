@@ -26,6 +26,32 @@ function ComingSoon({ title }) {
   );
 }
 
+// COMPONENTE DE ROTA PROTEGIDA
+function PrivateRoute({ children, requiredType }) {
+  const { isAuthenticated, user, loading } = useAuth();
+
+  // Aguardar verificação de autenticação
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="spinner"></div>
+      </div>
+    );
+  }
+
+  // Não autenticado: redirecionar para login
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // Verificar tipo de usuário se necessário
+  if (requiredType && user?.user_type !== requiredType) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
+
 function App() {
 }
 
