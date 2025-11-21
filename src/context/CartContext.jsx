@@ -207,4 +207,92 @@ export const CartProvider = ({ children }) => {
             setLoading(false);
         }
     };
+
+    // LIMPAR CARRINHO
+    const clearCart = () => {
+        setCart({ cartitems: [], cart_total: '0.00'});
+        setCartCount(0);
+        setCartTotal(0);
+
+        if (!isAuthenticated) {
+            localStorage.removeItem('cart_code');
+            setCartCode(null);
+        }
+    };
+
+    // MESCLAR CARRINHO ANÔNIMO COM USUÁRIO
+    // (Chamado após login)
+    const mergeCart = async () => {
+        try {
+            const tempCartCode = localStorage.getItem('cart_code');
+
+            if (tempCartCode) {
+                await api.post('/cart/merge/', {
+                    temp_cart_code: tempCartCode
+                });
+            }
+
+            // Limpar carrinho anônimo
+            localStorage.removeItem('cart_code');
+            setCartCode(null);
+            
+            // Buscar carrinho mesclado
+            await fetchUserCart();
+            
+            toast.success('Carrinho sincronizado!');
+        } catch (error) {
+            console.error('Erro ao mesclar carrinho:', error);
+        }
+    };
+
+    // ATUALIZAR ESTATÍSTICAS DO CARRINHO
+    const updateCartStats = (cartData) => {
+        if (cartData && cartData.cartitems) {
+            // Calcular quantidade total de itens
+            const count = cartData.cartitems.reduce(
+                (sum, item) => sum + item.quantity, 
+                0
+            );
+            setCartCount(count);
+            
+            // Total do carrinho
+            setCartTotal(parseFloat(cartData.cart_total || 0));
+        } else {
+            setCartCount(0);
+            setCartTotal(0);
+        }
+    };
+
+    // ATUALIZAR CARRINHO APÓS LOGIN
+    useEffect(() => {
+        if (isAuthenticated) {
+            // Verificar se há carrinho anônimo para mesclar
+            const tempCartCode = localStorage.getItem('cart_code');
+            if (tempCartCode) {
+                mergeCart();
+            } else {
+                fetchUserCart();
+            }
+        }
+    }, [isAuthenticated]);
+
+    // VALOR DO CONTEXTO
+    const value = {
+        cart,
+        cartCode,
+        cartCount,
+        cartTotal,
+        loading,
+        addToCart,
+        updateQuantity,
+        removedItem,
+        clearCart,
+        refreshCart: isAuthenticated ? fetchUserCart : () => fetchCart(cartCode),
+    };
+
+    return (
+        <CartContext.Provider value={value}>
+            {children}
+        </CartContext.Provider>
+    );
 };
