@@ -108,4 +108,43 @@ export const CartProvider = ({ children }) => {
             throw error;
         }
     };
+
+    // ADICIONAR PRODUTO AO CARRINHO
+    const addToCart = async (productId, quantity = 1) => {
+        try {
+            setLoading(true);
+
+            // Se usuário não autenticado e não tem carrinho, criar
+            let currentCartCode = cartCode;
+            if (!isAuthenticated && !currentCartCode) {
+                currentCartCode = await createCart();
+            }
+
+            // Preparar dados
+            const data = {
+                product_id: productId,
+                quantity: quantity
+            };
+
+            // Adicionar cart_code se anônimo
+            if (!isAuthenticated && currentCartCode) {
+                data.cart_code = currentCartCode;
+            }
+
+            // Fazer requisição
+            const response = await api.post('/cart/add/', data);
+
+            setCart(response.data);
+            updateCartStats(response.data);
+
+            toast.success('Produto adicionado ao carrinho!');
+            return true;
+        } catch (error) {
+            const message = getErrorMessage(error);
+            toast.error(message);
+            return false;
+        } finally {
+            setLoading(false);
+        }
+    };
 };
