@@ -173,4 +173,38 @@ export const CartProvider = ({ children }) => {
             setLoading(false);
         }
     };
+
+    // REMOVER ITEM DO CARRINHO
+    const removedItem = async (itemId) => {
+        try {
+            setLoading(true);
+
+            await api.delete(`/cart/item/${itemId}/`);
+
+            // Atualizar carrinho localmente
+            const updateCart = {
+                ...cart,
+                cartitems: cart.cartitems.filter(item => item.id !== itemId)
+            };
+
+            // Recalcular total
+            const newTotal = updatedCart.cartitems.reduce(
+                (sum, item) => sum + parseFloat(item.sub_total),
+                0
+            );
+            updatedCart.cart_total = newTotal.toFixed(2);
+
+            setCart(updateCart);
+            updateCartStats(updateCart);
+
+            toast.success('Item removido do carrinho');
+            return true;
+        } catch (error) {
+            const message = getErrorMessage(error);
+            toast.error(message);
+            return false;
+        } finally {
+            setLoading(false);
+        }
+    };
 };
