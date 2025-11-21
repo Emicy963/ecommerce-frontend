@@ -7,7 +7,6 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Cores principais do tema
         primary: {
           50: '#eff6ff',
           100: '#dbeafe',
