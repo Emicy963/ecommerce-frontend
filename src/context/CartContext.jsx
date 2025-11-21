@@ -4,13 +4,13 @@ import api, { getErrorMessage } from "../services/api";
 import { useAuth } from "./AuthContext";
 
 // Criar o contexto do carrinho
-const CartContext = createContext(null)
+const CartContext = createContext(null);
 
 // Hook customizado para usar o contexto
 export const useCart = () => {
     const context = useContext(CartContext);
     if (!context) {
-        throw new Error("useCart deve ser usado dentro de CartProvider");
+        throw new Error('useCart deve ser usado dentro de CartProvider');
     }
     return context;
 };
@@ -54,7 +54,7 @@ export const CartProvider = ({ children }) => {
                 await fetchUserCart();
             } else {
                 // Usuário anônimo: verificar se já tem carrinho no localStorage
-                const savedCartCode = localStorage.getItem("cart_code");
+                const savedCartCode = localStorage.getItem('cart_code');
                 if (savedCartCode) {
                     setCartCode(savedCartCode);
                     await fetchCart(savedCartCode);
@@ -74,7 +74,7 @@ export const CartProvider = ({ children }) => {
         } catch (error) {
             // Se não tiver carrinho, está vazio
             if (error.response?.status === 404) {
-                setCart({ cartitems: [], cart_total: '0.00'});
+                setCart({ cartitems: [], cart_total: '0.00' });
             }
         }
     };
@@ -175,27 +175,27 @@ export const CartProvider = ({ children }) => {
     };
 
     // REMOVER ITEM DO CARRINHO
-    const removedItem = async (itemId) => {
+    const removeItem = async (itemId) => {
         try {
             setLoading(true);
 
             await api.delete(`/cart/item/${itemId}/`);
 
             // Atualizar carrinho localmente
-            const updateCart = {
+            const updatedCart = {
                 ...cart,
                 cartitems: cart.cartitems.filter(item => item.id !== itemId)
             };
 
             // Recalcular total
             const newTotal = updatedCart.cartitems.reduce(
-                (sum, item) => sum + parseFloat(item.sub_total),
+                (sum, item) => sum + parseFloat(item.sub_total), 
                 0
             );
             updatedCart.cart_total = newTotal.toFixed(2);
 
-            setCart(updateCart);
-            updateCartStats(updateCart);
+            setCart(updatedCart);
+            updateCartStats(updatedCart);
 
             toast.success('Item removido do carrinho');
             return true;
@@ -210,7 +210,7 @@ export const CartProvider = ({ children }) => {
 
     // LIMPAR CARRINHO
     const clearCart = () => {
-        setCart({ cartitems: [], cart_total: '0.00'});
+        setCart({ cartitems: [], cart_total: '0.00' });
         setCartCount(0);
         setCartTotal(0);
 
@@ -230,16 +230,15 @@ export const CartProvider = ({ children }) => {
                 await api.post('/cart/merge/', {
                     temp_cart_code: tempCartCode
                 });
-            }
+                // Limpar carrinho anônimo
+                localStorage.removeItem('cart_code');
+                setCartCode(null);
 
-            // Limpar carrinho anônimo
-            localStorage.removeItem('cart_code');
-            setCartCode(null);
-            
-            // Buscar carrinho mesclado
-            await fetchUserCart();
-            
-            toast.success('Carrinho sincronizado!');
+                // Buscar carrinho mesclado
+                await fetchUserCart();
+                
+                toast.success('Carrinho sincronizado!');
+            }
         } catch (error) {
             console.error('Erro ao mesclar carrinho:', error);
         }
@@ -285,7 +284,7 @@ export const CartProvider = ({ children }) => {
         loading,
         addToCart,
         updateQuantity,
-        removedItem,
+        removeItem,
         clearCart,
         refreshCart: isAuthenticated ? fetchUserCart : () => fetchCart(cartCode),
     };
