@@ -147,4 +147,30 @@ export const CartProvider = ({ children }) => {
             setLoading(false);
         }
     };
+
+    // ATUALIZAR QUANTIDADE DE ITEM
+    const updateQuantity = async (itemId, quantity) => {
+        try {
+            setLoading(true);
+
+            const data = {
+                item_id: itemId,
+                quantity: quantity
+            };
+
+            const response = await api.put('/cart/update/', data);
+
+            setCart(response.data);
+            updateCartStats(response.data);
+
+            toast.success('Quantidade atualizada!');
+            return true;
+        } catch (error) {
+            const message = getErrorMessage(error);
+            toast.error(message);
+            return false;
+        } finally {
+            setLoading(false);
+        }
+    };
 };
