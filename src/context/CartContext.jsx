@@ -78,4 +78,34 @@ export const CartProvider = ({ children }) => {
             }
         }
     };
+
+    // BUSCAR CARRINHO ANÔNIMO PELO CÓDIGO
+    const fetchCart = async (code) => {
+        try {
+            const response = await api.get(`/cart/${code}/`);
+            setCart(response.data);
+            updateCartStats(response.data);
+        } catch (error) {
+            console.error('Erro ao buscar carrinho:', error);
+        }
+    };
+
+    // CRIAR NOVO CARRINHO ANÔNIMO
+    const createCart = async () => {
+        try {
+            const response = await api.post('/cart/create/');
+            const newCartCode = response.data.cart_code;
+
+            setCartCode(newCartCode);
+            setCart(response.data);
+
+            // Salvar no localStorage
+            localStorage.setItem('cart_code', newCartCode);
+
+            return newCartCode;
+        } catch (error) {
+            toast.error('Erro ao criar carrinho');
+            throw error;
+        }
+    };
 };
