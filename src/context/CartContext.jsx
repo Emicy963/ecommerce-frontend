@@ -23,8 +23,59 @@ export const useCart = () => {
 const generateCartCode = () => {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let code = '';
-    for (let i = 0; i < 11, i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));        
+    for (let i = 0; i < 11; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     return code;
+};
+
+// PROVIDER DO CONTEXTO DO CARRINHO
+export const CartProvider = ({ children }) => {
+    const { isAuthenticated, user } = useAuth();
+
+    const [cart, setCart] = useState(null);
+    const [cartCode, setCartCode] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [cartCount, setCartCount] = useState(0);
+    const [cartTotal, setCartTotal] = useState(0);
+
+    // INICIALIZAR CARRINHO AO MONTAR
+    useEffect(() => {
+        initializeCart();
+    }, [isAuthenticated]);
+
+    /**
+     * Inicializar carrinho (anônimo ou do usuário)
+     */
+    const initializeCart = async () => {
+        try {
+            if (isAuthenticated) {
+                // Usuário autenticado: buscar carrinho do servidor
+                await fetchUserCart();
+            } else {
+                // Usuário anônimo: verificar se já tem carrinho no localStorage
+                const savedCartCode = localStorage.getItem("cart_code");
+                if (savedCartCode) {
+                    setCartCode(savedCartCode);
+                    await fetchCart(savedCartCode);
+                }
+            }
+        } catch (error) {
+            console.error('Erro ao inicializar carrinho:', error);
+        }
+    };
+
+    // BUSCAR CARRINHO DO USUÁRIO AUTENTICADO
+    const fetchUserCart = async () => {
+        try {
+            const response = await api.get('/cart/user/');
+            setCart(response.data);
+            updateCartStats(response.data);
+        } catch (error) {
+            // Se não tiver carrinho, está vazio
+            if (error.response?.status === 404) {
+                setCart({ cartitems: [], cart_total: '0.00'});
+            }
+        }
+    };
 };
