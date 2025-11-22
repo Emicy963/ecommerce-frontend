@@ -4,6 +4,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 // Contexts
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { CartProvider } from "./context/CartContext";
 
 // Layout
 import Header from "./components/layout/Header";
@@ -13,6 +14,12 @@ import Footer from "./components/layout/Footer";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+
+// Páginas do Cliente
+import ProductList from "./pages/ProductList"
+import ProductDetail from "./pages/ProductDetail";
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
 
 // Placeholder temporário para páginas ainda não criadas
 function ComingSoon({ title }) {
@@ -70,6 +77,7 @@ function App() {
   return (
     <Router>
       <AuthProvider>
+        <CartProvider>
         {/* Notificações Toast */}
         <ToastContainer
           position="top-right"
@@ -95,6 +103,21 @@ function App() {
               ROTAS COM LAYOUT
           ========================================== */}
           <Route path="/" element={<Layout><Home /></Layout>} />
+          <Route path="/products" element={<Layout><ProductList /></Layout>} />
+          <Route path="/products/:slug" element={<Layout><ProductDetail /></Layout>} />
+          <Route path="/cart" element={<Layout><Cart /></Layout>} />
+          
+          {/* ==========================================
+              ROTAS PROTEGIDAS - CLIENTE
+          ========================================== */}
+          <Route
+            path="/checkout"
+            element={
+              <PrivateRoute>
+                <Layout><Checkout /></Layout>
+              </PrivateRoute>
+            }
+          />
 
           {/* ==========================================
               ROTA 404
@@ -116,6 +139,7 @@ function App() {
             }
           />
         </Routes>
+      </CartProvider>
       </AuthProvider>
     </Router>
   );
