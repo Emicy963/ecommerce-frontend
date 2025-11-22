@@ -61,3 +61,50 @@ export const cancelOrder = async (orderNumber) => {
         throw error
     }
 };
+
+// PEDIDOS DO VENDEDOR
+
+/**
+ * Listar pedidos da loja do vendedor
+ * @returns {Promise} - Lista de pedidos
+ */
+export const getSellerOrders = async () => {
+    try {
+        const response = await api.get('/orders/seller/orders/');
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+};
+
+/**
+ * Atualizar status de um pedido (vendedor)
+ * @param {string} orderNumber - Número de pedido
+ * @param {string} status - Novo status
+ * @returns {Promise}
+ */
+export const updateOrderStatus = async (orderNumber, status) => {
+    try {
+        const response = await api.put(`/orders/seller/${orderNumber}/status/`, {
+            status
+        });
+        return response;
+    } catch (error) {
+        throw error;
+    }
+};
+
+// ESTATÍSTICAS (VENDEDOR)
+
+/**
+ * Buscar estatísticas do vendedor
+ * @returns {Promise} - Estatísticas
+ */
+export const getSellerStats = async () => {
+    try {
+        const response = await api.get('/orders/seller/stats/');
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+};
