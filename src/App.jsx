@@ -20,6 +20,10 @@ import ProductList from "./pages/ProductList"
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
+import Orders from "./pages/Orders";
+import OrderDetail from "./pages/OrderDetail";
+import Profile from "./pages/Profile";
+import Wishlist from "./pages/Wishlist";
 
 // Placeholder temporário para páginas ainda não criadas
 function ComingSoon({ title }) {
@@ -115,6 +119,38 @@ function App() {
             element={
               <PrivateRoute>
                 <Layout><Checkout /></Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <PrivateRoute>
+                <Layout><Orders /></Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/orders/:orderNumber"
+            element={
+              <PrivateRoute>
+                <Layout><OrderDetail /></Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <PrivateRoute>
+                <Layout><Profile /></Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/wishlist"
+            element={
+              <PrivateRoute>
+                <Layout><Wishlist /></Layout>
               </PrivateRoute>
             }
           />
