@@ -32,6 +32,9 @@ import ProductForm from "./pages/seller/ProductForm";
 import SellerOrders from "./pages/seller/SellerOrders";
 import ManageStore from "./pages/seller/ManageStore";
 
+// Páginas do Admin
+import ApproveSellers from "./pages/admin/ApproveSellers";
+
 // Placeholder temporário para páginas ainda não criadas
 function ComingSoon({ title }) {
   return (
@@ -210,6 +213,18 @@ function App() {
             element={
               <PrivateRoute requiredType="seller">
                 <Layout><ManageStore /></Layout>
+              </PrivateRoute>
+            }
+          />
+
+          {/* ==========================================
+              ROTAS PROTEGIDAS - ADMIN
+          ========================================== */}
+          <Route
+            path="/admin/sellers"
+            element={
+              <PrivateRoute requiredType="admin">
+                <Layout><ApproveSellers /></Layout>
               </PrivateRoute>
             }
           />
