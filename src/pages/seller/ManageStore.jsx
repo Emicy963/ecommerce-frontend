@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { FiSave, FiStore } from "react-icons/fi";
+import { FiSave, FiShoppingBag } from "react-icons/fi";
 import { toast } from "react-toastify";
 import api, { getErrorMessage } from "../../services/api";
 
@@ -101,7 +101,7 @@ export default function ManageStore() {
         {!hasStore && (
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
             <div className="flex items-start gap-3">
-              <FiStore className="w-6 h-6 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <FiShoppingBag className="w-6 h-6 text-yellow-600 flex-shrink-0 mt-0.5" />
               <div>
                 <h3 className="font-semibold text-yellow-900 mb-1">
                   Você ainda não tem uma loja
