@@ -25,6 +25,13 @@ import OrderDetail from "./pages/OrderDetail";
 import Profile from "./pages/Profile";
 import Wishlist from "./pages/Wishlist";
 
+// Páginas do Vendedor
+import SellerDashboard from "./pages/seller/Dashboard";
+import SellerProducts from "./pages/seller/SellerProducts";
+import ProductForm from "./pages/seller/ProductForm";
+import SellerOrders from "./pages/seller/SellerOrders";
+import ManageStore from "./pages/seller/ManageStore";
+
 // Placeholder temporário para páginas ainda não criadas
 function ComingSoon({ title }) {
   return (
@@ -151,6 +158,58 @@ function App() {
             element={
               <PrivateRoute>
                 <Layout><Wishlist /></Layout>
+              </PrivateRoute>
+            }
+          />
+
+          {/* ==========================================
+              ROTAS PROTEGIDAS - VENDEDOR
+          ========================================== */}
+          <Route
+            path="/seller/dashboard"
+            element={
+              <PrivateRoute requiredType="seller">
+                <Layout><SellerDashboard /></Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/seller/products"
+            element={
+              <PrivateRoute requiredType="seller">
+                <Layout><SellerProducts /></Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/seller/products/create"
+            element={
+              <PrivateRoute requiredType="seller">
+                <Layout><ProductForm /></Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/seller/products/edit/:slug"
+            element={
+              <PrivateRoute requiredType="seller">
+                <Layout><ProductForm /></Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/seller/orders"
+            element={
+              <PrivateRoute requiredType="seller">
+                <Layout><SellerOrders /></Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/seller/store"
+            element={
+              <PrivateRoute requiredType="seller">
+                <Layout><ManageStore /></Layout>
               </PrivateRoute>
             }
           />
