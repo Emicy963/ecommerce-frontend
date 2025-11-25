@@ -267,7 +267,7 @@ export default function ProductDetail() {
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-600">Categoria:</span>
-                <span className="font-medium">{product.category_name || 'N/A'}</span>
+                <span className="font-medium">{product.category || 'N/A'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600">SKU:</span>
