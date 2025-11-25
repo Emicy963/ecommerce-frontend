@@ -68,7 +68,7 @@ export const CartProvider = ({ children }) => {
     // BUSCAR CARRINHO DO USUÁRIO AUTENTICADO
     const fetchUserCart = async () => {
         try {
-            const response = await api.get('/cart/user/');
+            const response = await api.get('/cart/create-user/');
             setCart(response.data);
             updateCartStats(response.data);
         } catch (error) {
@@ -117,7 +117,10 @@ export const CartProvider = ({ children }) => {
             // Se usuário não autenticado e não tem carrinho, criar
             let currentCartCode = cartCode;
             if (!isAuthenticated && !currentCartCode) {
-                currentCartCode = await createCart();
+                const newCart = await api.post('/cart/create/');
+                currentCartCode = newCart.data.cart_code;
+                setCartCode(currentCartCode);
+                localStorage.setItem('cart_code', currentCartCode);
             }
 
             // Preparar dados
@@ -126,8 +129,8 @@ export const CartProvider = ({ children }) => {
                 quantity: quantity
             };
 
-            // Adicionar cart_code se anônimo
-            if (!isAuthenticated && currentCartCode) {
+            // Adicionar cart_code se não autenticado
+            if (!isAuthenticated) {
                 data.cart_code = currentCartCode;
             }
 
