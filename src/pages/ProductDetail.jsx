@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { FiShoppingCart, FiHeart, FiMinus, FiPlus, FiArrowLeft, FiStar } from 'react-icons/fi';
 import { toast } from 'react-toastify';
-import { getProductBySlug, getProductReviews } from '../services/productService';
+import { getProductBySlug, getProductReviews, toggleWishlist } from '../services/productService';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/formatters';
@@ -18,14 +18,16 @@ export default function ProductDetail() {
   const [reviews, setReviews] = useState([]);
   const [rating, setRating] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadingReviews, setLoadingReviews] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [isInWishlist, setIsInWishlist] = useState(false);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
 
   // ==========================================
   // CARREGAR DADOS DO PRODUTO
   // ==========================================
   useEffect(() => {
     loadProduct();
-    loadReviews();
   }, [slug]);
 
   const loadProduct = async () => {
@@ -33,6 +35,7 @@ export default function ProductDetail() {
       setLoading(true);
       const data = await getProductBySlug(slug);
       setProduct(data);
+      setQuantity(1); // Resetar quantidade quando carrega um novo produto
     } catch (error) {
       const message = getErrorMessage(error);
       toast.error(message);
@@ -42,15 +45,37 @@ export default function ProductDetail() {
     }
   };
 
+  // Carregar reviews quando o produto for carregado
+  useEffect(() => {
+    if (product) {
+      loadReviews();
+    }
+  }, [product]);
+
   const loadReviews = async () => {
     try {
-      // Obter ID do produto primeiro (simplificado aqui)
-      // Na prática, você pegaria do produto carregado
-      // const data = await getProductReviews(productId);
-      // setReviews(data.reviews);
-      // setRating(data.rating);
+      setLoadingReviews(true);
+      // Usa o ID do produto que foi carregado
+      const data = await getProductReviews(product.id);
+      
+      // Verifica se os dados estão no formato esperado
+      if (data && data.reviews) {
+        setReviews(data.reviews);
+        setRating(data.rating);
+      } else {
+        // Se não estiver no formato esperado, tenta extrair os dados diretamente
+        setReviews(data.results || data || []);
+        setRating({
+          average_rating: data.average_rating || 0,
+          total_reviews: data.total_reviews || data.count || data.length || 0
+        });
+      }
     } catch (error) {
       console.error('Erro ao carregar reviews:', error);
+      setReviews([]);
+      setRating(null);
+    } finally {
+      setLoadingReviews(false);
     }
   };
 
@@ -76,6 +101,26 @@ export default function ProductDetail() {
     const success = await addToCart(product.id, quantity);
     if (success) {
       navigate('/cart');
+    }
+  };
+
+  const handleToggleWishlist = async () => {
+    if (!isAuthenticated) {
+      toast.error('Você precisa estar logado para usar esta função.');
+      navigate('/login');
+      return;
+    }
+
+    try {
+      setWishlistLoading(true);
+      const result = await toggleWishlist(product.id);
+      setIsInWishlist(result.added);
+      toast.success(result.added ? 'Adicionado aos favoritos!' : 'Removido dos favoritos.');
+    } catch (error) {
+      const message = getErrorMessage(error);
+      toast.error(message);
+    } finally {
+      setWishlistLoading(false);
     }
   };
 
@@ -249,9 +294,22 @@ export default function ProductDetail() {
 
                 {/* Wishlist */}
                 {isAuthenticated && (
-                  <button className="w-full btn-secondary flex items-center justify-center gap-2">
-                    <FiHeart className="w-5 h-5" />
-                    Adicionar à Lista de Desejos
+                  <button
+                    onClick={handleToggleWishlist}
+                    disabled={wishlistLoading}
+                    className={`w-full flex items-center justify-center gap-2 transition-colors ${
+                      isInWishlist
+                        ? 'btn-secondary text-red-600 hover:bg-red-50'
+                        : 'btn-secondary'
+                    } disabled:opacity-50`}
+                  >
+                    <FiHeart className={`w-5 h-5 ${isInWishlist ? 'fill-current' : ''}`} />
+                    {wishlistLoading
+                      ? 'Processando...'
+                      : isInWishlist
+                        ? 'Remover dos Favoritos'
+                        : 'Adicionar aos Favoritos'
+                    }
                   </button>
                 )}
               </div>
@@ -260,7 +318,7 @@ export default function ProductDetail() {
         </div>
 
         {/* Seção de Detalhes Adicionais */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
           {/* Especificações */}
           <div className="card">
             <h2 className="font-semibold text-gray-900 mb-4">Especificações</h2>
