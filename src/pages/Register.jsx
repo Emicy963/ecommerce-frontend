@@ -33,7 +33,7 @@ export default function Register() {
 
         if (success) {
             // Redirecionar para login após registro
-            navigate('(/login');
+            navigate('/login');
         }
     };
 

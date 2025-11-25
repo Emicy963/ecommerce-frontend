@@ -68,13 +68,17 @@ export const CartProvider = ({ children }) => {
     // BUSCAR CARRINHO DO USUÁRIO AUTENTICADO
     const fetchUserCart = async () => {
         try {
-            const response = await api.get('/cart/create-user/');
+            const response = await api.get('/cart/user/');
             setCart(response.data);
+            setCartCode(response.data.cart_code);
             updateCartStats(response.data);
         } catch (error) {
-            // Se não tiver carrinho, está vazio
+            // Se não tiver carrinho (404), inicialize um vazio
             if (error.response?.status === 404) {
                 setCart({ cartitems: [], cart_total: '0.00' });
+                setCartCode(null); // Garantir que o cartCode seja nulo
+            } else {
+                console.error('Erro ao buscar carrinho do usuário:', error);
             }
         }
     };
