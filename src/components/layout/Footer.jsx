@@ -12,7 +12,7 @@ export default function Footer() {
                     
                     {/* Coluna 1: Sobre */}
                     <div>
-                        <h3 className="text-white font-semibold text-lg mb-4">Market Angola</h3>
+                        <h3 className="text-white font-semibold text-lg mb-4">Market Lubango</h3>
                         <p className="text-sm text-gray-400 mb-4">
                             Conectando empreendedores locais com clientes em toda Angola. 
                             Sua plataforma de e-commerce favorita!
@@ -103,7 +103,7 @@ export default function Footer() {
                             </li>
                             <li className="flex items-center space-x-3">
                                 <FiMail className="w-5 h-5 text-primary-400 flex-shrink-0" />
-                                <span>suporte@marketangola.ao</span>
+                                <span>suporte@marketlubango.ao</span>
                             </li>
                         </ul>
                     </div>
@@ -115,7 +115,7 @@ export default function Footer() {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                     <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
                         <p className="text-sm text-gray-400">
-                            © {currentYear} Market Angola. Todos os direitos reservados.
+                            © {currentYear} Market Lubango. Todos os direitos reservados.
                         </p>
                         <div className="flex items-center space-x-6 text-sm text-gray-400">
                             <span>Desenvolvido com ❤️ em Angola</span>

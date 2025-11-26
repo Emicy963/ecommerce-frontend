@@ -47,7 +47,7 @@ export default function Header() {
                         </div>
                         <div className="hidden sm:block">
                             <span className="text-xl font-bold text-gray-900">Market</span>
-                            <span className="text-xl font-bold text-primary-600">Angola</span>
+                            <span className="text-xl font-bold text-primary-600">Lubango</span>
                         </div>
                     </Link>
 
