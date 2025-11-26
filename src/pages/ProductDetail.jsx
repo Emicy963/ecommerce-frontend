@@ -7,6 +7,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/formatters';
 import { getErrorMessage } from '../services/api';
+import AddReviewForm from "../components/reviews/AddReviewForm";
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -103,6 +104,10 @@ export default function ProductDetail() {
       navigate('/cart');
     }
   };
+
+  const handleReviewSubmitted = () => {
+    loadReviews();
+  }
 
   const handleToggleWishlist = async () => {
     if (!isAuthenticated) {
@@ -348,6 +353,80 @@ export default function ProductDetail() {
             <p className="text-sm text-gray-600">
               Garantia de qualidade. Devolução em até 7 dias.
             </p>
+          </div>
+        </div>
+
+        {/* Seção de Reviews */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">Avaliações dos Clientes</h2>
+          
+          {loadingReviews ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="card p-6 animate-pulse">
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
+                    <div className="flex-1">
+                      <div className="h-4 bg-gray-200 rounded w-1/4 mb-2"></div>
+                      <div className="h-3 bg-gray-200 rounded w-1/2 mb-2"></div>
+                      <div className="h-3 bg-gray-200 rounded w-full"></div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : reviews.length > 0 ? (
+            <div className="space-y-4">
+              {reviews.map((review) => (
+                <div key={review.id} className="card p-6">
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-gray-600 font-semibold">
+                        {review.user?.first_name?.charAt(0).toUpperCase() || 'U'}
+                      </span>
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="font-semibold text-gray-900">
+                          {review.user?.first_name || 'Anônimo'}
+                        </p>
+                        <div className="flex items-center">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <FiStar
+                              key={star}
+                              className={`w-4 h-4 ${
+                                star <= review.rating
+                                  ? 'text-yellow-400 fill-current'
+                                  : 'text-gray-300'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-sm text-gray-600 mb-2">
+                        {new Date(review.created_at).toLocaleDateString('pt-AO')}
+                      </p>
+                      <p className="text-gray-700">{review.comment}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="card text-center py-8">
+              <FiStar className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+              <p className="text-gray-600">Este produto ainda não possui avaliações.</p>
+              <p className="text-sm text-gray-500">Seja o primeiro a avaliar!</p>
+            </div>
+          )}
+
+          <div className="min-h-screen bg-gray-50 page-transition">
+            {isAuthenticated && (
+              <AddReviewForm 
+                productId={product.id} 
+                onReviewSubmitted={handleReviewSubmitted} 
+              />
+            )}
           </div>
         </div>
       </div>
