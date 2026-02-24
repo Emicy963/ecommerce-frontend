@@ -83,13 +83,45 @@ export const getSellerProducts = async () => {
 };
 
 /**
- * Criar novo produto (vendedor)
+ * Montar FormData a partir dos dados do produto.
+ * O campo 'image' só é incluído se for um objeto File (arquivo novo selecionado).
+ * Isso evita sobrescrever a imagem existente ao editar sem selecionar uma nova.
+ *
  * @param {Object} productData - Dados do produto
+ * @returns {FormData}
+ */
+const buildProductFormData = (productData) => {
+  const formData = new FormData();
+
+  Object.entries(productData).forEach(([key, value]) => {
+    if (key === 'image') {
+      // Só inclui a imagem se for um File de fato (novo upload)
+      if (value instanceof File) {
+        formData.append('image', value);
+      }
+      // Se for string (URL existente) ou null/undefined, ignora
+    } else if (value !== null && value !== undefined) {
+      formData.append(key, value);
+    }
+  });
+
+  return formData;
+};
+
+/**
+ * Criar novo produto (vendedor)
+ * Envia como multipart/form-data para suportar upload de imagem.
+ *
+ * @param {Object} productData - Dados do produto (com image como File ou null)
  * @returns {Promise} - Produto criado
  */
 export const createProduct = async (productData) => {
   try {
-    const response = await api.post('/products/seller/create/', productData);
+    const formData = buildProductFormData(productData);
+
+    const response = await api.post('/products/seller/create/', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return response.data;
   } catch (error) {
     throw error;
@@ -98,13 +130,21 @@ export const createProduct = async (productData) => {
 
 /**
  * Atualizar produto (vendedor)
+ * Envia como multipart/form-data para suportar upload de imagem.
+ * Se nenhuma imagem nova for selecionada, o campo não é enviado,
+ * preservando a imagem já existente no servidor.
+ *
  * @param {string} slug - Slug do produto
- * @param {Object} productData - Dados atualizados
+ * @param {Object} productData - Dados atualizados (com image como File ou null)
  * @returns {Promise} - Produto atualizado
  */
 export const updateProduct = async (slug, productData) => {
   try {
-    const response = await api.put(`/products/seller/${slug}/`, productData);
+    const formData = buildProductFormData(productData);
+
+    const response = await api.put(`/products/seller/${slug}/`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return response.data;
   } catch (error) {
     throw error;
