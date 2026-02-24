@@ -271,3 +271,33 @@ export const isValidPhone = (phone) => {
   const regex = /^(\+244\s?)?9\d{8}$/;
   return regex.test(phone.replace(/\s/g, ''));
 };
+
+// ==========================================
+// IMAGENS
+// ==========================================
+
+const BACKEND_URL = 'http://localhost:8000';
+const IMAGE_PLACEHOLDER = 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400';
+
+/**
+ * Resolver a URL completa de uma imagem de produto.
+ *
+ * O Django devolve caminhos relativos (ex: "/media/product_img/foto.jpg").
+ * Esta função converte-os para URL absoluta. Se a imagem já for uma URL
+ * completa ou estiver vazia, trata os casos adequadamente.
+ *
+ * @param {string|null} imagePath - Caminho da imagem vindo da API
+ * @param {string} [placeholder] - Imagem de fallback (opcional)
+ * @returns {string} - URL completa pronta para usar no <img src>
+ */
+export const getProductImageUrl = (imagePath, placeholder = IMAGE_PLACEHOLDER) => {
+  if (!imagePath) return placeholder;
+
+  // Já é URL completa (ex: imagem externa ou URL já resolvida)
+  if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+    return imagePath;
+  }
+
+  // Caminho relativo do Django — adiciona o endereço do backend
+  return `${BACKEND_URL}${imagePath}`;
+};
