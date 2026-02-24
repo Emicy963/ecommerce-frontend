@@ -4,19 +4,15 @@ import { FiHeart, FiShoppingCart, FiTrash2 } from "react-icons/fi";
 import { toast } from "react-toastify";
 import { getWishlist, toggleWishlist } from "../services/productService";
 import { useCart } from "../context/CartContext";
-import { formatCurrency } from "../utils/formatters";
+import { formatCurrency, getProductImageUrl } from "../utils/formatters";
 import { getErrorMessage } from "../services/api";
 
 export default function Wishlist() {
   const [wishlist, setWishlist] = useState([]);
   const [loading, setLoading] = useState(true);
   const [removingId, setRemovingId] = useState(null);
-  
   const { addToCart } = useCart();
 
-  // ==========================================
-  // CARREGAR WISHLIST
-  // ==========================================
   useEffect(() => {
     loadWishlist();
   }, []);
@@ -34,17 +30,11 @@ export default function Wishlist() {
     }
   };
 
-  // ==========================================
-  // REMOVER DA WISHLIST
-  // ==========================================
   const handleRemove = async (productId) => {
     try {
       setRemovingId(productId);
       await toggleWishlist(productId);
-      
-      // Atualizar lista localmente
       setWishlist(wishlist.filter(item => item.product.id !== productId));
-      
       toast.success('Removido da lista de desejos');
     } catch (error) {
       const message = getErrorMessage(error);
@@ -54,16 +44,10 @@ export default function Wishlist() {
     }
   };
 
-  // ==========================================
-  // ADICIONAR AO CARRINHO
-  // ==========================================
   const handleAddToCart = async (productId) => {
     await addToCart(productId, 1);
   };
 
-  // ==========================================
-  // LOADING STATE
-  // ==========================================
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 page-transition">
@@ -82,24 +66,19 @@ export default function Wishlist() {
   return (
     <div className="min-h-screen bg-gray-50 page-transition">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
+
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Lista de Desejos
-          </h1>
-          <p className="text-gray-600">
-            Seus produtos favoritos salvos
-          </p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Lista de Desejos</h1>
+          <p className="text-gray-600">Seus produtos favoritos salvos</p>
         </div>
 
-        {/* Lista de Produtos */}
         {wishlist.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {wishlist.map((item) => {
               const product = item.product;
-              const imageUrl = product.image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400';
-              
+              const imageUrl = getProductImageUrl(product.image);
+
               return (
                 <div key={product.id} className="card p-0 overflow-hidden group hover:shadow-lg transition-shadow">
                   <Link to={`/products/${product.slug}`}>
@@ -113,8 +92,6 @@ export default function Wishlist() {
                           e.target.src = 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400';
                         }}
                       />
-                      
-                      {/* Badge de Estoque */}
                       {!product.in_stock && (
                         <div className="absolute top-2 left-2">
                           <span className="badge-error">Esgotado</span>
@@ -144,7 +121,6 @@ export default function Wishlist() {
                       <FiShoppingCart className="w-4 h-4" />
                       {product.in_stock ? 'Adicionar' : 'Esgotado'}
                     </button>
-                    
                     <button
                       onClick={() => handleRemove(product.id)}
                       disabled={removingId === product.id}
@@ -159,7 +135,6 @@ export default function Wishlist() {
             })}
           </div>
         ) : (
-          // Estado Vazio
           <div className="card text-center py-12">
             <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <FiHeart className="w-12 h-12 text-gray-400" />

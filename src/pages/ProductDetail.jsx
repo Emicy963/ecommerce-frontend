@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { getProductBySlug, getProductReviews, toggleWishlist } from '../services/productService';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { formatCurrency } from '../utils/formatters';
+import { formatCurrency, getProductImageUrl } from '../utils/formatters';
 import { getErrorMessage } from '../services/api';
 import AddReviewForm from "../components/reviews/AddReviewForm";
 
@@ -154,7 +154,7 @@ export default function ProductDetail() {
 
   if (!product) return null;
 
-  const imageUrl = product.image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800';
+  const imageUrl = getProductImageUrl(product.image, 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800');
 
   return (
     <div className="min-h-screen bg-gray-50 page-transition">

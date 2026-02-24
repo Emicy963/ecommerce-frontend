@@ -2,21 +2,16 @@ import { Link, useNavigate } from 'react-router-dom';
 import { FiTrash2, FiMinus, FiPlus, FiShoppingBag } from 'react-icons/fi';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { formatCurrency } from '../utils/formatters';
+import { formatCurrency, getProductImageUrl } from '../utils/formatters';
 
 export default function Cart() {
   const navigate = useNavigate();
   const { cart, cartTotal, updateQuantity, removeItem, loading } = useCart();
   const { isAuthenticated } = useAuth();
 
-  // Verificar se carrinho existe e tem itens
   const cartItems = cart?.cartitems || [];
   const isEmpty = cartItems.length === 0;
 
-  // ==========================================
-  // HANDLERS
-  // ==========================================
-  
   const handleQuantityChange = async (itemId, currentQuantity, delta) => {
     const newQuantity = currentQuantity + delta;
     if (newQuantity >= 1) {
@@ -38,9 +33,6 @@ export default function Cart() {
     }
   };
 
-  // ==========================================
-  // CARRINHO VAZIO
-  // ==========================================
   if (isEmpty) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center page-transition">
@@ -48,9 +40,7 @@ export default function Cart() {
           <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <FiShoppingBag className="w-12 h-12 text-gray-400" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            Seu carrinho está vazio
-          </h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Seu carrinho está vazio</h2>
           <p className="text-gray-600 mb-8">
             Adicione produtos ao carrinho para continuar suas compras
           </p>
@@ -62,38 +52,33 @@ export default function Cart() {
     );
   }
 
-  // ==========================================
-  // CARRINHO COM ITENS
-  // ==========================================
   return (
     <div className="min-h-screen bg-gray-50 page-transition">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
+
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Carrinho de Compras
-          </h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Carrinho de Compras</h1>
           <p className="text-gray-600">
             {cartItems.length} item{cartItems.length !== 1 ? 's' : ''} no carrinho
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
+
           {/* Lista de Itens */}
           <div className="lg:col-span-2 space-y-4">
             {cartItems.map((item) => (
               <div key={item.id} className="card">
                 <div className="flex flex-col sm:flex-row gap-4">
-                  
+
                   {/* Imagem do Produto */}
                   <Link
                     to={`/products/${item.product.slug}`}
                     className="w-full sm:w-24 h-24 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0"
                   >
                     <img
-                      src={item.product.image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200'}
+                      src={getProductImageUrl(item.product.image)}
                       alt={item.product.name}
                       className="w-full h-full object-cover"
                       onError={(e) => {
@@ -112,12 +97,8 @@ export default function Cart() {
                         >
                           {item.product.name}
                         </Link>
-                        <p className="text-sm text-gray-500 mt-1">
-                          {item.product.store_name}
-                        </p>
+                        <p className="text-sm text-gray-500 mt-1">{item.product.store_name}</p>
                       </div>
-                      
-                      {/* Botão Remover - Desktop */}
                       <button
                         onClick={() => handleRemoveItem(item.id)}
                         disabled={loading}
@@ -130,7 +111,6 @@ export default function Cart() {
 
                     {/* Preço e Quantidade */}
                     <div className="flex items-center justify-between mt-4">
-                      {/* Seletor de Quantidade */}
                       <div className="flex items-center border border-gray-300 rounded-lg">
                         <button
                           onClick={() => handleQuantityChange(item.id, item.quantity, -1)}
@@ -148,19 +128,12 @@ export default function Cart() {
                           <FiPlus className="w-4 h-4" />
                         </button>
                       </div>
-
-                      {/* Preço */}
                       <div className="text-right">
-                        <p className="text-sm text-gray-500">
-                          {formatCurrency(item.product.price)} cada
-                        </p>
-                        <p className="text-lg font-bold text-gray-900">
-                          {formatCurrency(item.sub_total)}
-                        </p>
+                        <p className="text-sm text-gray-500">{formatCurrency(item.product.price)} cada</p>
+                        <p className="text-lg font-bold text-gray-900">{formatCurrency(item.sub_total)}</p>
                       </div>
                     </div>
 
-                    {/* Botão Remover - Mobile */}
                     <button
                       onClick={() => handleRemoveItem(item.id)}
                       disabled={loading}
@@ -178,10 +151,7 @@ export default function Cart() {
           {/* Resumo do Pedido */}
           <div className="lg:col-span-1">
             <div className="card sticky top-24">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">
-                Resumo do Pedido
-              </h2>
-
+              <h2 className="text-xl font-bold text-gray-900 mb-4">Resumo do Pedido</h2>
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal</span>
@@ -194,14 +164,11 @@ export default function Cart() {
                 <div className="border-t border-gray-200 pt-3">
                   <div className="flex justify-between">
                     <span className="text-lg font-bold text-gray-900">Total</span>
-                    <span className="text-2xl font-bold text-primary-600">
-                      {formatCurrency(cartTotal)}
-                    </span>
+                    <span className="text-2xl font-bold text-primary-600">{formatCurrency(cartTotal)}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Botão Finalizar Compra */}
               <button
                 onClick={handleCheckout}
                 disabled={loading}
@@ -210,14 +177,10 @@ export default function Cart() {
                 {isAuthenticated ? 'Finalizar Compra' : 'Fazer Login para Continuar'}
               </button>
 
-              <Link
-                to="/products"
-                className="btn-secondary w-full text-center block"
-              >
+              <Link to="/products" className="btn-secondary w-full text-center block">
                 Continuar Comprando
               </Link>
 
-              {/* Informações Adicionais */}
               <div className="mt-6 pt-6 border-t border-gray-200">
                 <div className="space-y-3 text-sm text-gray-600">
                   <div className="flex items-start gap-2">
